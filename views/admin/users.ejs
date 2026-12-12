@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<section class="container admin-layout">
+  <%- include('../partials/admin-sidebar') %>
+  <div class="admin-main">
+    <h1>👥 Users</h1>
+    <div class="card">
+      <table class="table">
+        <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Orders</th><th>Spent</th><th>Role</th></tr></thead>
+        <tbody>
+          <% users.forEach(u => { %>
+            <tr>
+              <td><%= u.id %></td><td data-label="Name"><%= u.name %></td><td data-label="Email"><%= u.email %></td><td data-label="Phone"><%= u.phone %></td>
+              <td data-label="Joined"><%= new Date(u.created_at).toLocaleDateString('en-GB') %></td><td data-label="Orders"><%= u.orders %></td>
+              <td data-label="Spent"><%= Number(u.spent).toFixed(2) %></td>
+              <td>
+                <% if (u.id === currentUser.id) { %><span class="status delivered">admin (you)</span><% } else { %>
+                <form action="/admin/users/<%= u.id %>/role" method="POST" class="inline">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <select name="role" class="auto-submit-select">
+                    <option value="customer" <%= u.role === 'customer' ? 'selected' : '' %>>customer</option>
+                    <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>admin</option>
+                  </select>
+                </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

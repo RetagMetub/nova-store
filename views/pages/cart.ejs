@@ -1,0 +1,54 @@
+<%- include('../partials/header') %>
+<section class="container section">
+  <h1>🛒 My Cart</h1>
+  <% if (!summary.items.length) { %>
+    <div class="empty">Your cart is empty. <a href="/" class="btn btn-primary">Start shopping</a></div>
+  <% } else { %>
+  <div class="cart-layout">
+    <div class="card">
+      <table class="table cart-table">
+        <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th><th></th></tr></thead>
+        <tbody>
+        <% summary.items.forEach(i => { %>
+          <tr>
+            <td data-label="Product"><a href="/product/<%= i.product_id %>" class="cart-prod"><img src="<%= i.image || '/images/placeholder.svg' %>" alt=""><span><%= i.name %><% if (i.stock <= 5) { %><small class="stock low">Only <%= i.stock %> left</small><% } %></span></a></td>
+            <td data-label="Price"><%= Number(i.price).toFixed(2) %> SAR</td>
+            <td data-label="Quantity">
+              <form action="/cart/update/<%= i.product_id %>" method="POST" class="qty-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="number" name="quantity" value="<%= i.quantity %>" min="1" max="<%= i.stock %>" aria-label="Quantity" class="auto-submit">
+                <button class="btn btn-ghost btn-sm">Update</button>
+              </form>
+            </td>
+            <td data-label="Total"><b><%= i.lineTotal.toFixed(2) %> SAR</b></td>
+            <td>
+              <form action="/cart/remove/<%= i.product_id %>" method="POST">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="icon-btn" title="Remove" aria-label="Remove">🗑️</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+      <div class="cart-actions">
+        <a href="/" class="btn btn-ghost">← Continue shopping</a>
+        <form action="/cart/clear" method="POST" class="confirm-form" data-confirm="Remove all items from your cart?">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-ghost">Clear cart</button>
+        </form>
+      </div>
+    </div>
+    <aside class="card summary">
+      <h3>Order summary</h3>
+      <div class="row"><span>Subtotal</span><span><%= summary.subtotal.toFixed(2) %> SAR</span></div>
+      <% if (summary.discount) { %><div class="row green"><span>Discount (<%= summary.coupon.code %>)</span><span>−<%= summary.discount.toFixed(2) %> SAR</span></div><% } %>
+      <div class="row"><span>Shipping</span><span><%= summary.shipping ? summary.shipping.toFixed(2) + ' SAR' : 'FREE' %></span></div>
+      <div class="row total"><span>Total</span><span><%= summary.total.toFixed(2) %> SAR</span></div>
+      <% if (summary.shipping) { %><p class="small muted">Add <%= (summary.freeShippingOver - (summary.subtotal - summary.discount)).toFixed(2) %> SAR more for free shipping.</p><% } %>
+      <a href="/checkout" class="btn btn-primary btn-block btn-lg">Proceed to checkout →</a>
+    </aside>
+  </div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

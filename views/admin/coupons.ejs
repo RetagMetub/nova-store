@@ -1,0 +1,41 @@
+<%- include('../partials/header') %>
+<section class="container admin-layout">
+  <%- include('../partials/admin-sidebar') %>
+  <div class="admin-main">
+    <h1>🏷️ Coupons & Discounts</h1>
+    <form action="/admin/coupons" method="POST" class="card validate-form coupon-new" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h3>Create coupon</h3>
+      <div class="grid-5">
+        <label>Code<input type="text" name="code" required pattern="[A-Za-z0-9]{3,30}" placeholder="SUMMER15" value="<%= old.code || '' %>"></label>
+        <label>Type<select name="discount_type"><option value="percent">Percent %</option><option value="fixed">Fixed SAR</option></select></label>
+        <label>Value<input type="number" name="discount_value" required min="1" step="0.01" value="<%= old.discount_value || '' %>"></label>
+        <label>Min order<input type="number" name="min_order" min="0" step="0.01" value="<%= old.min_order || 0 %>"></label>
+        <label>Expires<input type="date" name="expires_at" value="<%= old.expires_at || '' %>"></label>
+      </div>
+      <button class="btn btn-primary">Create coupon</button>
+    </form>
+    <div class="card">
+      <table class="table">
+        <thead><tr><th>Code</th><th>Discount</th><th>Min order</th><th>Expires</th><th>Used</th><th>Total given</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <% coupons.forEach(c => { %>
+            <tr class="<%= c.is_active ? '' : 'faded' %>">
+              <td><b><%= c.code %></b></td>
+              <td><%= c.discount_type === 'percent' ? Number(c.discount_value) + '%' : Number(c.discount_value).toFixed(2) + ' SAR' %></td>
+              <td><%= Number(c.min_order).toFixed(2) %></td>
+              <td><%= c.expires_at ? new Date(c.expires_at).toLocaleDateString('en-GB') : 'Never' %></td>
+              <td><%= c.used %></td><td><%= Number(c.total_discount).toFixed(2) %></td>
+              <td><%= c.is_active ? 'Active' : 'Disabled' %></td>
+              <td class="actions">
+                <form action="/admin/coupons/<%= c.id %>/toggle" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-ghost btn-sm"><%= c.is_active ? 'Disable' : 'Enable' %></button></form>
+                <form action="/admin/coupons/<%= c.id %>/delete" method="POST" class="confirm-form" data-confirm="Delete coupon <%= c.code %>?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-danger btn-sm">Delete</button></form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

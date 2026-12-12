@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+<section class="container admin-layout">
+  <%- include('../partials/admin-sidebar') %>
+  <div class="admin-main">
+    <nav class="breadcrumb"><a href="/admin/products">Products</a> › <%= product ? 'Edit' : 'New' %></nav>
+    <h1><%= product ? '✏️ Edit product' : '➕ Add product' %></h1>
+    <% const v = (k, d = '') => old[k] !== undefined ? old[k] : (product ? product[k] : d); %>
+    <!-- multipart form: the CSRF token is sent in the URL query because multer reads the body after csurf -->
+    <form action="<%= product ? '/admin/products/' + product.id : '/admin/products' %>?_csrf=<%= csrfToken %>" method="POST"
+          enctype="multipart/form-data" class="card validate-form" id="productForm" novalidate>
+      <div class="grid-2">
+        <label>Product name<input type="text" name="name" id="pName" required minlength="3" maxlength="150" value="<%= v('name') %>"></label>
+        <label>Category
+          <select name="category_id" id="pCategory" required>
+            <option value="">Choose...</option>
+            <% categories.forEach(c => { %><option value="<%= c.id %>" <%= String(v('category_id')) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }) %>
+          </select>
+        </label>
+      </div>
+      <div class="ai-suggest" id="aiSuggest" hidden></div>
+      <label>Short summary<input type="text" name="summary" id="pSummary" required minlength="5" maxlength="255" value="<%= v('summary') %>"></label>
+      <label>Full description<textarea name="description" id="pDesc" rows="5" required minlength="10"><%= v('description') %></textarea></label>
+      <button type="button" class="btn btn-ghost btn-sm" id="aiCategorize">🤖 Suggest category with AI</button>
+      <div class="grid-2">
+        <label>Price (SAR)<input type="number" name="price" required min="0" step="0.01" value="<%= v('price') %>"></label>
+        <label>Stock<input type="number" name="stock" required min="0" step="1" value="<%= v('stock', 0) %>"></label>
+      </div>
+      <% if (product) { %>
+        <label class="check"><input type="checkbox" name="is_active" value="1" <%= product.is_active ? 'checked' : '' %>> Visible in store</label>
+        <h4>Current images</h4>
+        <div class="img-manage">
+          <% images.forEach(img => { %>
+            <label class="img-item"><img src="<%= img.url %>" alt=""><span><input type="checkbox" name="removeImages" value="<%= img.id %>"> remove</span></label>
+          <% }) %>
+          <% if (!images.length) { %><p class="muted">No images.</p><% } %>
+        </div>
+      <% } %>
+      <label>Upload images (JPG/PNG/WEBP, max 2MB each, up to 5)
+        <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/gif" multiple <%= product ? '' : 'required' %>>
+      </label>
+      <div class="form-actions">
+        <button class="btn btn-primary"><%= product ? 'Save changes' : 'Create product' %></button>
+        <a href="/admin/products" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+<%- include('../partials/footer') %>

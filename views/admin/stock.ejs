@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+<section class="container admin-layout">
+  <%- include('../partials/admin-sidebar') %>
+  <div class="admin-main">
+    <h1>🤖 Predictive Stock Management</h1>
+    <p class="muted">The system looks at the sales of the last 30 days, calculates the average daily sales of every product and predicts the date it will run out of stock. Suggested re-order = 30 days of sales + 20% safety stock.</p>
+    <div class="card">
+      <table class="table">
+        <thead><tr><th>Product</th><th>Stock</th><th>Sold (30d)</th><th>Avg / day</th><th>Days left</th><th>Stock-out date</th><th>Re-order</th><th>Status</th></tr></thead>
+        <tbody>
+          <% predictions.forEach(p => { %>
+            <tr>
+              <td data-label="Product"><a href="/admin/products/<%= p.id %>/edit"><%= p.name %></a></td>
+              <td data-label="Stock"><%= p.stock %></td><td data-label="Sold"><%= p.sold %></td><td data-label="Avg/day"><%= p.dailyRate %></td>
+              <td data-label="Days left"><%= p.status === 'out' ? '0' : p.daysLeft !== null ? p.daysLeft : 'No sales' %></td>
+              <td data-label="Date"><%= p.stockoutDate || '—' %></td>
+              <td data-label="Re-order"><%= p.reorder ? '+' + p.reorder : '—' %></td>
+              <td><span class="level <%= p.status %>"><%= p.status %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

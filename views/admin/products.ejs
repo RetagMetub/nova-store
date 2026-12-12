@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<section class="container admin-layout">
+  <%- include('../partials/admin-sidebar') %>
+  <div class="admin-main">
+    <div class="section-head">
+      <h1>📦 Products</h1>
+      <a href="/admin/products/new" class="btn btn-primary">+ Add product</a>
+    </div>
+    <form class="filter-bar" method="GET" action="/admin/products">
+      <input type="search" name="q" value="<%= q %>" placeholder="Search by name...">
+      <button class="btn btn-dark">Search</button>
+    </form>
+    <div class="card">
+      <table class="table">
+        <thead><tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <% products.forEach(p => { %>
+            <tr class="<%= p.is_active ? '' : 'faded' %>">
+              <td><img src="<%= p.image || '/images/placeholder.svg' %>" alt="" class="thumb-sm"></td>
+              <td data-label="Name"><a href="/product/<%= p.id %>"><%= p.name %></a></td>
+              <td data-label="Category"><%= p.category %></td>
+              <td data-label="Price"><%= Number(p.price).toFixed(2) %></td>
+              <td data-label="Stock"><span class="<%= p.stock <= 5 ? 'stock low' : '' %>"><%= p.stock %></span></td>
+              <td data-label="Status"><%= p.is_active ? 'Active' : 'Hidden' %></td>
+              <td class="actions">
+                <a href="/admin/products/<%= p.id %>/edit" class="btn btn-ghost btn-sm">Edit</a>
+                <form action="/admin/products/<%= p.id %>/delete" method="POST" class="confirm-form" data-confirm="Delete this product?">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

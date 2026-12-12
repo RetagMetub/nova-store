@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+<section class="container section">
+  <h1>📦 My Orders</h1>
+  <% if (!orders.length) { %>
+    <div class="empty">You have not placed any orders yet. <a href="/" class="btn btn-primary">Start shopping</a></div>
+  <% } else { %>
+  <div class="card">
+    <table class="table">
+      <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Payment</th><th>Total</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <% orders.forEach(o => { %>
+          <tr>
+            <td data-label="Order"><b>#<%= o.id %></b></td>
+            <td data-label="Date"><%= new Date(o.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) %></td>
+            <td data-label="Items"><%= o.units %> item(s)</td>
+            <td data-label="Payment"><%= o.payment_method === 'cod' ? 'Cash on delivery' : 'Card (sim)' %></td>
+            <td data-label="Total"><b><%= Number(o.total).toFixed(2) %> SAR</b></td>
+            <td data-label="Status"><span class="status <%= o.status %>"><%= o.status %></span></td>
+            <td><a href="/orders/<%= o.id %>" class="btn btn-ghost btn-sm">Details</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

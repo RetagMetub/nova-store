@@ -1,0 +1,12 @@
+<%- include('../partials/header') %>
+<section class="container admin-layout">
+  <%- include('../partials/admin-sidebar') %>
+  <div class="admin-main">
+    <h1>✉️ Contact messages</h1>
+    <% messages.forEach(m => { %>
+      <div class="card"><div class="section-head"><b><%= m.name %> · <a href="mailto:<%= m.email %>"><%= m.email %></a></b><span class="muted small"><%= new Date(m.created_at).toLocaleString('en-GB') %></span></div><p><%= m.message %></p></div>
+    <% }) %>
+    <% if (!messages.length) { %><p class="muted">No messages yet.</p><% } %>
+  </div>
+</section>
+<%- include('../partials/footer') %>

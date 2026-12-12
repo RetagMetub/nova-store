@@ -1,0 +1,16 @@
+<%- include('../partials/header') %>
+<section class="container section narrow center">
+  <div class="success-icon">✔</div>
+  <h1>Thank you! Your order is placed.</h1>
+  <p class="lead">Order <b>#<%= order.id %></b> — <%= order.payment_method === 'cod' ? 'pay cash on delivery' : 'payment approved (simulation)' %>.</p>
+  <div class="card left">
+    <% items.forEach(i => { %><div class="row"><span><%= i.name %> × <%= i.quantity %></span><span><%= (i.unit_price * i.quantity).toFixed(2) %> SAR</span></div><% }) %>
+    <div class="row"><span>Subtotal</span><span><%= Number(order.subtotal).toFixed(2) %> SAR</span></div>
+    <% if (Number(order.discount)) { %><div class="row green"><span>Discount</span><span>−<%= Number(order.discount).toFixed(2) %> SAR</span></div><% } %>
+    <div class="row"><span>Shipping</span><span><%= Number(order.shipping_fee) ? Number(order.shipping_fee).toFixed(2) + ' SAR' : 'FREE' %></span></div>
+    <div class="row total"><span>Total</span><span><%= Number(order.total).toFixed(2) %> SAR</span></div>
+    <p class="small muted">Shipping to: <%= order.shipping_name %>, <%= order.shipping_address %>, <%= order.shipping_city %> · <%= order.shipping_phone %></p>
+  </div>
+  <div class="hero-actions center"><a href="/orders/<%= order.id %>" class="btn btn-primary">View order</a><a href="/" class="btn btn-ghost">Continue shopping</a></div>
+</section>
+<%- include('../partials/footer') %>

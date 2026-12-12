@@ -1,0 +1,89 @@
+<%- include('../partials/header') %>
+<section class="container section">
+  <h1>Checkout</h1>
+  <ol class="steps"><li class="done">Cart</li><li class="current">Shipping & Payment</li><li>Confirmation</li></ol>
+
+  <div class="checkout-layout">
+    <div>
+      <!-- 1. Selected products with quantity update -->
+      <div class="card">
+        <h3>1. Your items</h3>
+        <% summary.items.forEach(i => { %>
+          <div class="co-item">
+            <img src="<%= i.image || '/images/placeholder.svg' %>" alt="">
+            <div class="co-name"><a href="/product/<%= i.product_id %>"><%= i.name %></a><small class="muted"><%= Number(i.price).toFixed(2) %> SAR each</small></div>
+            <form action="/cart/update/<%= i.product_id %>" method="POST" class="qty-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="from" value="checkout">
+              <input type="number" name="quantity" value="<%= i.quantity %>" min="1" max="<%= i.stock %>" class="auto-submit" aria-label="Quantity">
+              <button class="btn btn-ghost btn-sm">Update</button>
+            </form>
+            <b class="co-total"><%= i.lineTotal.toFixed(2) %></b>
+            <form action="/cart/remove/<%= i.product_id %>" method="POST">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="from" value="checkout">
+              <button class="icon-btn" aria-label="Remove">🗑️</button>
+            </form>
+          </div>
+        <% }) %>
+      </div>
+
+      <!-- 2. Shipping address + 3. Payment method -->
+      <form action="/checkout/place-order" method="POST" class="card validate-form" id="orderForm" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <h3>2. Shipping address</h3>
+        <div class="grid-2">
+          <label>Full name<input type="text" name="shipping_name" required minlength="3" value="<%= old.shipping_name || user.name %>"></label>
+          <label>Phone<input type="tel" name="shipping_phone" required pattern="\+?[0-9]{9,15}" value="<%= old.shipping_phone || user.phone %>"></label>
+          <label>City<input type="text" name="shipping_city" required minlength="2" value="<%= old.shipping_city || user.address.split(',')[0] %>"></label>
+          <label>Street address<input type="text" name="shipping_address" required minlength="5" value="<%= old.shipping_address || user.address %>"></label>
+        </div>
+        <h3>3. Payment method</h3>
+        <div class="pay-options">
+          <label class="pay-option"><input type="radio" name="payment_method" value="cod" checked required><span>💵 <b>Cash on Delivery</b><small>Pay when you receive your order</small></span></label>
+          <label class="pay-option"><input type="radio" name="payment_method" value="card_sim"><span>💳 <b>Card (simulation)</b><small>Demo only — no real card data is collected</small></span></label>
+        </div>
+      </form>
+    </div>
+
+    <!-- Order summary + coupon -->
+    <aside class="card summary sticky">
+      <h3>Order summary</h3>
+      <% if (tips.length) { %>
+        <div class="ai-tips">
+          <span class="ai-badge">🤖 AI · Smart savings</span>
+          <% tips.forEach(t => { %>
+            <div class="tip"><span><%= t.text %></span>
+              <% if (t.type === 'coupon') { %>
+                <form action="/checkout/coupon" method="POST" class="inline">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="code" value="<%= t.code %>">
+                  <button class="btn btn-sm btn-primary">Apply</button>
+                </form>
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <% if (summary.coupon) { %>
+        <form action="/checkout/coupon/remove" method="POST" class="coupon-applied">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <span>🏷️ <b><%= summary.coupon.code %></b> applied</span><button class="link-btn">Remove</button>
+        </form>
+      <% } else { %>
+        <form action="/checkout/coupon" method="POST" class="coupon-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="text" name="code" placeholder="Coupon code" maxlength="30" required>
+          <button class="btn btn-dark">Apply</button>
+        </form>
+      <% } %>
+
+      <div class="row"><span>Items (<%= summary.items.reduce((s, i) => s + i.quantity, 0) %>)</span><span><%= summary.subtotal.toFixed(2) %> SAR</span></div>
+      <div class="row green"><span>Discount</span><span>−<%= summary.discount.toFixed(2) %> SAR</span></div>
+      <div class="row"><span>Shipping</span><span><%= summary.shipping ? summary.shipping.toFixed(2) + ' SAR' : 'FREE' %></span></div>
+      <div class="row total"><span>Total</span><span><%= summary.total.toFixed(2) %> SAR</span></div>
+      <button class="btn btn-primary btn-block btn-lg" form="orderForm">✔ Place order</button>
+      <p class="small muted center">🔒 Prices are re-calculated securely on the server.</p>
+    </aside>
+  </div>
+</section>
+<%- include('../partials/footer') %>

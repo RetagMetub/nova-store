@@ -1,0 +1,68 @@
+<%- include('../partials/header') %>
+<section class="container admin-layout">
+  <%- include('../partials/admin-sidebar') %>
+  <div class="admin-main">
+    <h1>📊 Dashboard</h1>
+    <div class="stats-row">
+      <div class="stat"><span>💰</span><div><b><%= Number(stats.revenue).toFixed(2) %></b><small>Revenue (SAR)</small></div></div>
+      <div class="stat"><span>🧾</span><div><b><%= stats.orders %></b><small>Orders · <%= stats.pending %> pending</small></div></div>
+      <div class="stat"><span>👥</span><div><b><%= stats.customers %></b><small>Customers</small></div></div>
+      <div class="stat"><span>📦</span><div><b><%= stats.products %></b><small>Active products</small></div></div>
+      <div class="stat <%= stats.risky ? 'stat-danger' : '' %>"><span>🚨</span><div><b><%= stats.risky %></b><small>High-risk orders (AI)</small></div></div>
+    </div>
+
+    <div class="card">
+      <h3>Sales — last 14 days</h3>
+      <% const maxSale = Math.max(1, ...days.map(d => d.total)); %>
+      <div class="bar-chart">
+        <% days.forEach(d => { %>
+          <div class="bar-col" title="<%= d.day %>: <%= d.total.toFixed(2) %> SAR">
+            <span class="bar-val"><%= d.total ? Math.round(d.total) : '' %></span>
+            <div class="bar" style="height: <%= Math.round((d.total / maxSale) * 100) %>%"></div>
+            <span class="bar-label"><%= d.day %></span>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+
+    <div class="grid-2 gap">
+      <div class="card">
+        <div class="section-head"><h3>🤖 Stock alerts (AI prediction)</h3><a href="/admin/stock">All →</a></div>
+        <% if (predictions.length) { %>
+        <table class="table compact">
+          <thead><tr><th>Product</th><th>Stock</th><th>Sales/day</th><th>Out in</th><th></th></tr></thead>
+          <tbody>
+            <% predictions.forEach(p => { %>
+              <tr><td><a href="/admin/products/<%= p.id %>/edit"><%= p.name %></a></td><td><%= p.stock %></td><td><%= p.dailyRate %></td>
+              <td><%= p.status === 'out' ? '—' : p.daysLeft !== null ? p.daysLeft + ' days' : 'n/a' %></td>
+              <td><span class="level <%= p.status %>"><%= p.status %></span></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <% } else { %><p class="muted">All products have healthy stock levels. ✅</p><% } %>
+      </div>
+      <div class="card">
+        <h3>🏆 Top selling products</h3>
+        <table class="table compact">
+          <thead><tr><th>Product</th><th>Sold</th><th>Revenue</th></tr></thead>
+          <tbody><% topProducts.forEach(p => { %><tr><td><%= p.name %></td><td><%= p.sold %></td><td><%= Number(p.revenue).toFixed(0) %> SAR</td></tr><% }) %></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head"><h3>🧾 Recent orders</h3><a href="/admin/orders">All orders →</a></div>
+      <table class="table">
+        <thead><tr><th>#</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th>Fraud risk (AI)</th></tr></thead>
+        <tbody>
+          <% recentOrders.forEach(o => { const lv = levelOf(o.fraud_score); %>
+            <tr><td><a href="/admin/orders/<%= o.id %>">#<%= o.id %></a></td><td><%= o.customer %></td><td><%= new Date(o.created_at).toLocaleDateString('en-GB') %></td>
+            <td><%= Number(o.total).toFixed(2) %></td><td><span class="status <%= o.status %>"><%= o.status %></span></td>
+            <td><span class="level <%= lv %>"><%= lv %> (<%= o.fraud_score %>)</span></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

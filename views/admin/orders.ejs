@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<section class="container admin-layout">
+  <%- include('../partials/admin-sidebar') %>
+  <div class="admin-main">
+    <h1>🧾 Orders</h1>
+    <div class="chip-row">
+      <% ['', 'pending', 'processing', 'shipped', 'delivered', 'cancelled'].forEach(s => { %>
+        <a href="/admin/orders<%= s ? '?status=' + s : '' %>" class="chip <%= status === s ? 'active' : '' %>"><%= s || 'all' %></a>
+      <% }) %>
+    </div>
+    <div class="card">
+      <table class="table">
+        <thead><tr><th>#</th><th>Customer</th><th>Date</th><th>Total</th><th>Payment</th><th>Fraud risk (AI)</th><th>Status</th></tr></thead>
+        <tbody>
+          <% orders.forEach(o => { const lv = levelOf(o.fraud_score); %>
+            <tr class="<%= lv === 'high' ? 'row-danger' : '' %>">
+              <td><a href="/admin/orders/<%= o.id %>"><b>#<%= o.id %></b></a></td>
+              <td data-label="Customer"><%= o.customer %><br><small class="muted"><%= o.email %></small></td>
+              <td data-label="Date"><%= new Date(o.created_at).toLocaleDateString('en-GB') %></td>
+              <td data-label="Total"><%= Number(o.total).toFixed(2) %></td>
+              <td data-label="Payment"><%= o.payment_method %></td>
+              <td data-label="Risk"><span class="level <%= lv %>" title="<%= o.fraud_flags || 'No flags' %>"><%= lv %> (<%= o.fraud_score %>)</span></td>
+              <td>
+                <form action="/admin/orders/<%= o.id %>/status" method="POST" class="inline">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="back" value="list">
+                  <select name="status" class="auto-submit-select" <%= o.status === 'cancelled' ? 'disabled' : '' %>>
+                    <% ['pending', 'processing', 'shipped', 'delivered', 'cancelled'].forEach(s => { %><option value="<%= s %>" <%= o.status === s ? 'selected' : '' %>><%= s %></option><% }) %>
+                  </select>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (!orders.length) { %><tr><td colspan="7" class="muted center">No orders.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

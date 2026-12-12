@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+<section class="container section">
+  <h1>❤️ My Wishlist</h1>
+  <% if (!products.length) { %>
+    <div class="empty">Your wishlist is empty. Tap ❤️ on any product to save it here. <a href="/" class="btn btn-primary">Browse products</a></div>
+  <% } else { %>
+    <div class="product-grid">
+      <% products.forEach(p => { %>
+        <div class="wish-wrap">
+          <%- include('../partials/product-card', { p }) %>
+          <form action="/wishlist/toggle/<%= p.id %>" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="btn btn-ghost btn-block btn-sm">💔 Remove</button>
+          </form>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>
