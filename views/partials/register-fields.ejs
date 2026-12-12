@@ -1,0 +1,9 @@
+<div class="grid-2">
+  <label>Full name<input type="text" name="name" required minlength="3" maxlength="100" value="<%= old.name || '' %>"></label>
+  <label>Email<input type="email" name="email" required value="<%= old.email || '' %>"></label>
+  <label>Password<input type="password" name="password" required minlength="8" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,}" title="At least 8 characters with uppercase, lowercase and a number"></label>
+  <label>Confirm password<input type="password" name="confirmPassword" required data-match="password"></label>
+  <label>Phone<input type="tel" name="phone" required pattern="\+?[0-9]{9,15}" title="9-15 digits" placeholder="05XXXXXXXX" value="<%= old.phone || '' %>"></label>
+  <label>Address<input type="text" name="address" required minlength="5" maxlength="255" placeholder="City, street" value="<%= old.address || '' %>"></label>
+</div>
+<p class="small muted">Password: 8+ characters, with uppercase, lowercase and a number.</p>

@@ -1,0 +1,57 @@
+<%- include('../partials/header') %>
+
+<% if (!filters.q && !filters.category && page === 1) { %>
+<section class="hero">
+  <div class="container hero-inner">
+    <div>
+      <span class="pill">✨ AI-powered shopping</span>
+      <h1>Everything you love,<br><span class="grad">delivered smarter.</span></h1>
+      <p>Discover top electronics, fashion, home and beauty products with personalized recommendations, voice search and the best coupon picked for you automatically.</p>
+      <div class="hero-actions">
+        <a href="#products" class="btn btn-primary btn-lg">Shop now</a>
+        <% if (!currentUser) { %><a href="/register" class="btn btn-ghost btn-lg" data-modal="registerModal">Get 10% off</a><% } %>
+      </div>
+      <ul class="hero-feats"><li>🚚 Free shipping over 500 SAR</li><li>↩️ 14-day returns</li><li>💵 Cash on delivery</li></ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <img src="/images/products/p1_1.svg" alt=""><img src="/images/products/p2_1.svg" alt=""><img src="/images/products/p9_1.svg" alt=""><img src="/images/products/p23_1.svg" alt="">
+    </div>
+  </div>
+</section>
+
+<section class="container cat-tiles">
+  <% categories.forEach(c => { %>
+    <a href="/category/<%= c.slug %>" class="cat-tile"><span><%= c.icon %></span><%= c.name %></a>
+  <% }) %>
+</section>
+<% } %>
+
+<% if (recommended.products.length) { %>
+<section class="container section">
+  <div class="section-head">
+    <h2>🤖 Recommended for you</h2>
+    <span class="ai-badge"><%= recommended.method === 'collaborative' ? 'AI · Collaborative filtering' : 'Popular right now' %></span>
+  </div>
+  <div class="product-grid">
+    <% recommended.products.forEach(p => { %><%- include('../partials/product-card', { p }) %><% }) %>
+  </div>
+</section>
+<% } %>
+
+<section class="container section" id="products">
+  <div class="section-head">
+    <h2><%= filters.q ? `Results for "${filters.q}"` : 'All products' %></h2>
+    <span class="muted"><%= total %> products</span>
+  </div>
+  <%- include('../partials/filters') %>
+  <% if (products.length) { %>
+    <div class="product-grid">
+      <% products.forEach(p => { %><%- include('../partials/product-card', { p }) %><% }) %>
+    </div>
+    <%- include('../partials/pagination') %>
+  <% } else { %>
+    <div class="empty">😕 No products match your filters. <a href="/">Show all products</a></div>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,8 @@
+<aside class="admin-side">
+  <h3>Admin Panel</h3>
+  <% const items = [['/admin','📊 Dashboard'],['/admin/products','📦 Products'],['/admin/orders','🧾 Orders'],['/admin/users','👥 Users'],['/admin/coupons','🏷️ Coupons'],['/admin/stock','🤖 Stock AI'],['/admin/messages','✉️ Messages']]; %>
+  <% items.forEach(([href, label]) => { %>
+    <a href="<%= href %>" class="<%= (href === '/admin' ? currentPath === '/admin' : currentPath.startsWith(href)) ? 'active' : '' %>"><%= label %></a>
+  <% }) %>
+  <a href="/">🏬 View store</a>
+</aside>

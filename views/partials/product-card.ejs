@@ -1,0 +1,19 @@
+<article class="product-card">
+  <a href="/product/<%= p.id %>" class="product-img">
+    <img src="<%= p.image || '/images/placeholder.svg' %>" alt="<%= p.name %>" loading="lazy">
+    <% if (p.stock === 0) { %><span class="tag tag-out">Out of stock</span><% } else if (p.stock <= 5) { %><span class="tag tag-low">Only <%= p.stock %> left</span><% } %>
+  </a>
+  <div class="product-body">
+    <a href="/category/<%= p.category_slug %>" class="product-cat"><%= p.category %></a>
+    <h3 class="product-name"><a href="/product/<%= p.id %>"><%= p.name %></a></h3>
+    <p class="product-summary"><%= p.summary %></p>
+    <div class="product-meta">
+      <span class="price"><%= Number(p.price).toFixed(2) %> <small>SAR</small></span>
+      <% if (p.avg_rating) { %><span class="rating">★ <%= p.avg_rating %></span><% } %>
+    </div>
+    <form action="/cart/add/<%= p.id %>" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="btn btn-primary btn-block" <%= p.stock === 0 ? 'disabled' : '' %>>🛒 Add to Cart</button>
+    </form>
+  </div>
+</article>

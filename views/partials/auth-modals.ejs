@@ -1,0 +1,27 @@
+<!-- Login & Register modals - available directly from every page (incl. Home) -->
+<div class="modal" id="loginModal" hidden role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="modal-card">
+    <button class="modal-close" aria-label="Close">×</button>
+    <h2 id="loginTitle">Welcome back 👋</h2>
+    <p class="muted">Log in to add products to your cart.</p>
+    <form action="/login" method="POST" class="validate-form" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Email<input type="email" name="email" required></label>
+      <label>Password<input type="password" name="password" required minlength="1"></label>
+      <button class="btn btn-primary btn-block">Log in</button>
+    </form>
+    <p class="small"><a href="/forgot-password">Forgot password?</a> · New here? <a href="/register" data-modal="registerModal">Create an account</a></p>
+  </div>
+</div>
+<div class="modal" id="registerModal" hidden role="dialog" aria-modal="true" aria-labelledby="regTitle">
+  <div class="modal-card">
+    <button class="modal-close" aria-label="Close">×</button>
+    <h2 id="regTitle">Create your account</h2>
+    <form action="/register" method="POST" class="validate-form" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <%- include('register-fields') %>
+      <button class="btn btn-primary btn-block">Register</button>
+    </form>
+    <p class="small">Already have an account? <a href="/login" data-modal="loginModal">Log in</a></p>
+  </div>
+</div>

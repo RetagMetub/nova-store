@@ -1,0 +1,25 @@
+<form class="filter-bar" method="GET" action="<%= baseUrl %>">
+  <% if (filters.q && baseUrl !== '/search') { %><input type="hidden" name="q" value="<%= filters.q %>"><% } %>
+  <% if (baseUrl === '/search') { %><input type="hidden" name="q" value="<%= filters.q %>"><% } %>
+  <% if (!baseUrl.startsWith('/category')) { %>
+    <label>Category
+      <select name="category">
+        <option value="">All categories</option>
+        <% categories.forEach(c => { %><option value="<%= c.slug %>" <%= filters.category === c.slug ? 'selected' : '' %>><%= c.name %></option><% }) %>
+      </select>
+    </label>
+  <% } %>
+  <label>Min price <input type="number" name="min" min="0" step="1" value="<%= filters.min %>" placeholder="0"></label>
+  <label>Max price <input type="number" name="max" min="0" step="1" value="<%= filters.max %>" placeholder="5000"></label>
+  <label>Sort by
+    <select name="sort">
+      <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest</option>
+      <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: low to high</option>
+      <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Price: high to low</option>
+      <option value="rating" <%= filters.sort === 'rating' ? 'selected' : '' %>>Top rated</option>
+      <option value="name" <%= filters.sort === 'name' ? 'selected' : '' %>>Name A-Z</option>
+    </select>
+  </label>
+  <button class="btn btn-primary">Apply</button>
+  <a href="<%= baseUrl %><%= baseUrl === '/search' && filters.q ? '?q=' + encodeURIComponent(filters.q) : '' %>" class="btn btn-ghost">Reset</a>
+</form>

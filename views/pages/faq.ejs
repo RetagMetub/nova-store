@@ -1,0 +1,21 @@
+<%- include('../partials/header') %>
+<section class="container section narrow">
+  <h1>Frequently Asked Questions</h1>
+  <% const faqs = [
+    ['How long does delivery take?', 'Delivery takes 2-5 working days. Shipping costs 25 SAR and is free for orders above 500 SAR.'],
+    ['Which payment methods do you accept?', 'Cash on Delivery and a simulated card payment.'],
+    ['Do I need an account to buy?', 'Yes. You must log in before adding products to your cart. Registration is free and takes one minute.'],
+    ['How do I use a coupon?', 'Enter the code on the checkout page. Our smart assistant also suggests the best coupon for your cart automatically.'],
+    ['Can I cancel my order?', 'Yes, while the order status is "pending" you can cancel it from My Orders → Order details.'],
+    ['What is your return policy?', 'You can return products within 14 days of delivery in their original condition.'],
+    ['I forgot my password. What should I do?', 'Click "Forgot password" on the login page and follow the reset link.'],
+    ['Can I write a review?', 'Yes — customers who bought a product can rate and review it. Our AI analyses the sentiment of every review.']
+  ]; %>
+  <div class="faq-list">
+    <% faqs.forEach(([q, a]) => { %>
+      <details class="card faq"><summary><%= q %></summary><p><%= a %></p></details>
+    <% }) %>
+  </div>
+  <p class="center">Still have questions? <a href="/contact">Contact us</a> or ask our 💬 chat assistant.</p>
+</section>
+<%- include('../partials/footer') %>

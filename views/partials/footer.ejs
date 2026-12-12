@@ -1,0 +1,42 @@
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a href="/" class="logo logo-light"><img src="/images/logo.svg" alt="" width="30" height="30"><span>Nova<b>Store</b></span></a>
+      <p class="muted">Smart shopping powered by AI recommendations. Fast delivery all over Saudi Arabia.</p>
+    </div>
+    <div>
+      <h4>Shop</h4>
+      <% categories.slice(0, 4).forEach(c => { %><a href="/category/<%= c.slug %>"><%= c.name %></a><% }) %>
+    </div>
+    <div>
+      <h4>Help</h4>
+      <a href="/faq">FAQ</a><a href="/contact">Contact Us</a><a href="/about">About Us</a><a href="/orders">Track Order</a>
+    </div>
+    <div>
+      <h4>We accept</h4>
+      <p class="muted">💵 Cash on Delivery<br>💳 Card (simulation)</p>
+      <p class="muted">🔒 Secure checkout</p>
+    </div>
+  </div>
+  <div class="container footer-bottom">© <%= new Date().getFullYear() %> Nova Store — ITAP 4371 E-Commerce Project</div>
+</footer>
+
+<!-- AI Chatbot widget -->
+<button class="chat-fab" id="chatFab" aria-label="Open chat assistant">💬</button>
+<section class="chat-box" id="chatBox" hidden aria-label="Nova Assistant">
+  <header><span>🤖 Nova Assistant</span><button id="chatClose" aria-label="Close">×</button></header>
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg bot">Hi! I can help with shipping, payment, returns, coupons — or try "do you have headphones?"</div>
+  </div>
+  <div class="chat-quick">
+    <button data-q="Shipping cost?">Shipping</button><button data-q="Any coupon?">Coupons</button><button data-q="Return policy">Returns</button>
+  </div>
+  <form id="chatForm"><input id="chatInput" placeholder="Type a message..." maxlength="300" autocomplete="off"><button class="btn btn-primary btn-sm">Send</button></form>
+</section>
+
+<% if (!currentUser) { %><%- include('auth-modals') %><% } %>
+<script src="/js/main.js"></script>
+<script src="/js/validation.js"></script>
+</body>
+</html>

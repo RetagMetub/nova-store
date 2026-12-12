@@ -1,0 +1,58 @@
+<%- include('head') %>
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="logo"><img src="/images/logo.svg" alt="" width="34" height="34"><span>Nova<b>Store</b></span></a>
+
+    <!-- Search bar + category filter + voice search + autocomplete -->
+    <form class="search-form" action="/search" method="GET" role="search" autocomplete="off">
+      <select name="category" aria-label="Category">
+        <option value="">All</option>
+        <% categories.forEach(c => { %>
+          <option value="<%= c.slug %>"><%= c.name %></option>
+        <% }) %>
+      </select>
+      <div class="search-box">
+        <input type="search" name="q" id="searchInput" placeholder="Search products..." value="<%= locals.searchQuery || '' %>" maxlength="100">
+        <button type="button" class="mic-btn" id="voiceBtn" title="Voice search (AI)" aria-label="Voice search">🎤</button>
+        <ul class="suggestions" id="suggestions" hidden></ul>
+      </div>
+      <button type="submit" class="btn btn-primary search-btn" aria-label="Search">🔍</button>
+    </form>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+    <nav class="main-nav" id="mainNav">
+      <% if (currentUser) { %>
+        <% if (currentUser.role === 'admin') { %>
+          <a href="/admin" class="nav-link">⚙️ Admin</a>
+        <% } %>
+        <a href="/wishlist" class="nav-link">❤️ <span class="hide-sm">Wishlist</span> <% if (wishlistCount) { %><span class="badge"><%= wishlistCount %></span><% } %></a>
+        <a href="/cart" class="nav-link">🛒 <span class="hide-sm">Cart</span> <span class="badge" id="cartCount"><%= cartCount %></span></a>
+        <div class="dropdown">
+          <button class="nav-link dropdown-toggle">👤 <%= currentUser.name.split(' ')[0] %> ▾</button>
+          <div class="dropdown-menu">
+            <a href="/account">My Account</a>
+            <a href="/orders">My Orders</a>
+            <a href="/wishlist">Wishlist</a>
+            <form action="/logout" method="POST">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit">Logout</button>
+            </form>
+          </div>
+        </div>
+      <% } else { %>
+        <a href="/login" class="nav-link" data-modal="loginModal">Login</a>
+        <a href="/register" class="btn btn-primary btn-sm" data-modal="registerModal">Register</a>
+      <% } %>
+    </nav>
+  </div>
+  <nav class="cat-bar">
+    <div class="container cat-bar-inner">
+      <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">🏬 All</a>
+      <% categories.forEach(c => { %>
+        <a href="/category/<%= c.slug %>" class="<%= currentPath === '/category/' + c.slug ? 'active' : '' %>"><%= c.icon %> <%= c.name %></a>
+      <% }) %>
+    </div>
+  </nav>
+</header>
+<%- include('flash') %>
+<main class="site-main">

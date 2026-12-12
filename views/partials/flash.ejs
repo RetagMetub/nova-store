@@ -1,0 +1,5 @@
+<div class="container flash-wrap">
+  <% (locals.success || []).forEach(m => { %><div class="flash flash-success" role="alert">✅ <%= m %><button class="flash-close" aria-label="close">×</button></div><% }) %>
+  <% (locals.error || []).forEach(m => { %><div class="flash flash-error" role="alert">⚠️ <%= m %><button class="flash-close" aria-label="close">×</button></div><% }) %>
+  <% (locals.info || []).forEach(m => { %><div class="flash flash-info" role="alert">ℹ️ <%= m %><button class="flash-close" aria-label="close">×</button></div><% }) %>
+</div>

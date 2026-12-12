@@ -1,0 +1,21 @@
+<%- include('../partials/header') %>
+<section class="container section">
+  <h1>Contact Us</h1>
+  <div class="grid-2 gap">
+    <form action="/contact" method="POST" class="card validate-form" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Your name<input type="text" name="name" required minlength="2" value="<%= old.name || (currentUser ? currentUser.name : '') %>"></label>
+      <label>Email<input type="email" name="email" required value="<%= old.email || (currentUser ? currentUser.email : '') %>"></label>
+      <label>Message<textarea name="message" rows="6" required minlength="10" maxlength="2000"><%= old.message || '' %></textarea></label>
+      <button class="btn btn-primary">Send message</button>
+    </form>
+    <div class="card">
+      <h3>Get in touch</h3>
+      <p>📍 King Fahd Road, Riyadh, Saudi Arabia</p>
+      <p>📞 920000000 (Sun–Thu, 9am–6pm)</p>
+      <p>✉️ support@novastore.sa</p>
+      <p class="muted">We usually reply within 24 hours.</p>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

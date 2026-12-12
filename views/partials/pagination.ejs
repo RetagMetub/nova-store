@@ -1,0 +1,8 @@
+<% if (pages > 1) { %>
+  <nav class="pagination" aria-label="Pages">
+    <% const qs = n => { const p = new URLSearchParams(); Object.entries(filters).forEach(([k, v]) => { if (v && !(baseUrl.startsWith('/category') && k === 'category')) p.set(k, v); }); p.set('page', n); return baseUrl + '?' + p.toString(); }; %>
+    <% if (page > 1) { %><a href="<%= qs(page - 1) %>">‹ Prev</a><% } %>
+    <% for (let i = 1; i <= pages; i++) { %><a href="<%= qs(i) %>" class="<%= i === page ? 'active' : '' %>"><%= i %></a><% } %>
+    <% if (page < pages) { %><a href="<%= qs(page + 1) %>">Next ›</a><% } %>
+  </nav>
+<% } %>

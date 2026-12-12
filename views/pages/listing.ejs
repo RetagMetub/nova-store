@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<section class="container section">
+  <nav class="breadcrumb"><a href="/">Home</a> › <%= title %></nav>
+  <div class="section-head">
+    <h1><%= heading %></h1>
+    <span class="muted"><%= subheading %></span>
+  </div>
+  <%- include('../partials/filters') %>
+  <% if (products.length) { %>
+    <div class="product-grid">
+      <% products.forEach(p => { %><%- include('../partials/product-card', { p }) %><% }) %>
+    </div>
+    <%- include('../partials/pagination') %>
+  <% } else { %>
+    <div class="empty">😕 No products found. Try another keyword or <a href="/">browse all products</a>.</div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>
