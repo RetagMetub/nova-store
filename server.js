@@ -57,6 +57,7 @@ app.use(session({
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
     maxAge: 1000 * 60 * 60 * 2            // session expiry: 2 hours of inactivity
+    // Session settings: HttpOnly cookie, expires after 2 hours
   }
 }));
 
