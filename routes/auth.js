@@ -1,4 +1,5 @@
 // routes/auth.js - Register, Login, Logout, Forgot / Reset password
+// Import required libraries for authentication and security
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
@@ -7,7 +8,7 @@ const { rateLimit } = require('express-rate-limit');
 const pool = require('../config/db');
 const { isGuest } = require('../middleware/auth');
 const { rules, validate } = require('../middleware/validators');
-
+// Set the hashing strength to protect user passwords
 const SALT_ROUNDS = 12; // bcrypt cost factor (guideline: at least 10)
 
 // Rate limiting: max 5 failed login attempts per 15 minutes per IP (brute-force protection)
@@ -24,13 +25,15 @@ const loginLimiter = rateLimit({
     res.redirect('/login');
   }
 });
+// Limit password reset requests to 5 attempts every 15 minutes
 const forgotLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 5, standardHeaders: true, legacyHeaders: false });
 
 // ---------- REGISTER ----------
 
 // Register: validate input, check email is unique, hash password with bcrypt, then log the user in
+// Display the registration page for guest users
 router.get('/register', isGuest, (req, res) => res.render('pages/register', { title: 'Create account' }));
-
+// Validate user input, check email uniqueness, and hash the password
 router.post('/register', isGuest, rules.register, validate, async (req, res, next) => {
   try {
     const { name, email, password, address, phone } = req.body;
@@ -59,8 +62,9 @@ router.post('/register', isGuest, rules.register, validate, async (req, res, nex
 });
 
 // ---------- LOGIN ----------
+// Display the login page for guest users
 router.get('/login', isGuest, (req, res) => res.render('pages/login', { title: 'Log in' }));
-
+// Verify user credentials using bcrypt and create a new session
 router.post('/login', isGuest, loginLimiter, rules.login, validate, async (req, res, next) => {
   try {
     const { email, password } = req.body;
@@ -83,6 +87,7 @@ router.post('/login', isGuest, loginLimiter, rules.login, validate, async (req, 
 });
 
 // ---------- LOGOUT ----------
+// Destroy the user session and clear the session cookie
 router.post('/logout', (req, res) => {
   req.session.destroy(() => {
     res.clearCookie('nova.sid');
@@ -91,8 +96,9 @@ router.post('/logout', (req, res) => {
 });
 
 // ---------- FORGOT PASSWORD ----------
+// Display the forgot password page for guest users
 router.get('/forgot-password', isGuest, (req, res) => res.render('pages/forgot', { title: 'Forgot password', resetLink: null }));
-
+// Validate the email and process the password reset request
 router.post('/forgot-password', isGuest, forgotLimiter, rules.forgot, validate, async (req, res, next) => {
   try {
     const { email } = req.body;
@@ -116,7 +122,7 @@ router.post('/forgot-password', isGuest, forgotLimiter, rules.forgot, validate, 
     });
   } catch (err) { next(err); }
 });
-
+// Check if the password reset token is valid
 async function findValidReset(token) {
   if (!/^[a-f0-9]{64}$/.test(token)) return null;
   const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
@@ -124,7 +130,7 @@ async function findValidReset(token) {
     'SELECT * FROM password_resets WHERE token_hash = ? AND used = 0 AND expires_at > NOW()', [tokenHash]);
   return row || null;
 }
-
+// Display the reset password page if the token is valid
 router.get('/reset-password/:token', isGuest, async (req, res, next) => {
   try {
     const row = await findValidReset(req.params.token);
@@ -132,7 +138,7 @@ router.get('/reset-password/:token', isGuest, async (req, res, next) => {
     res.render('pages/reset', { title: 'Reset password', token: req.params.token });
   } catch (err) { next(err); }
 });
-
+// Hash the new password, update the database, and mark the reset token as used
 router.post('/reset-password/:token', isGuest, rules.reset, validate, async (req, res, next) => {
   try {
     const row = await findValidReset(req.params.token);
@@ -144,5 +150,5 @@ router.post('/reset-password/:token', isGuest, rules.reset, validate, async (req
     res.redirect('/login');
   } catch (err) { next(err); }
 });
-
+// Export the authentication router for use in the main application
 module.exports = router;
