@@ -133,3 +133,6 @@ router.get('/order-success/:id', isLoggedIn, async (req, res, next) => {
 });
 
 module.exports = router;
+
+// Login: compare the password
+with the bcrypt hash
