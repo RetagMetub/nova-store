@@ -1,0 +1,47 @@
+digraph ER {
+  graph [rankdir=LR, splines=spline, nodesep=0.5, ranksep=1.0, bgcolor="white", fontname="Helvetica", pad=0.3, label="Nova Store - Entity Relationship Diagram", labelloc=t, fontsize=20];
+  node [shape=plain, fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=10, color="#475569", arrowhead=crow, arrowtail=tee, dir=both];
+
+  users [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5"><tr><td bgcolor="#4f46e5"><font color="white"><b>users</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td></tr><tr><td align="left">name</td></tr><tr><td align="left">email (UNIQUE)</td></tr><tr><td align="left">password_hash (bcrypt)</td></tr>
+    <tr><td align="left">phone</td></tr><tr><td align="left">address</td></tr><tr><td align="left">role (customer|admin)</td></tr><tr><td align="left">created_at</td></tr></table>>];
+  categories [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5"><tr><td bgcolor="#4f46e5"><font color="white"><b>categories</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td></tr><tr><td align="left">name (UNIQUE)</td></tr><tr><td align="left">slug (UNIQUE)</td></tr><tr><td align="left">icon</td></tr></table>>];
+  products [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5"><tr><td bgcolor="#4f46e5"><font color="white"><b>products</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td></tr><tr><td align="left"><b>FK</b> category_id</td></tr><tr><td align="left">name</td></tr><tr><td align="left">summary</td></tr><tr><td align="left">description</td></tr>
+    <tr><td align="left">price</td></tr><tr><td align="left">stock</td></tr><tr><td align="left">is_active</td></tr><tr><td align="left">created_at</td></tr></table>>];
+  product_images [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5"><tr><td bgcolor="#0ea5e9"><font color="white"><b>product_images</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td></tr><tr><td align="left"><b>FK</b> product_id</td></tr><tr><td align="left">url</td></tr><tr><td align="left">sort_order</td></tr></table>>];
+  reviews [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5"><tr><td bgcolor="#0ea5e9"><font color="white"><b>reviews</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td></tr><tr><td align="left"><b>FK</b> product_id</td></tr><tr><td align="left"><b>FK</b> user_id</td></tr><tr><td align="left">rating (1-5)</td></tr><tr><td align="left">comment</td></tr>
+    <tr><td align="left">sentiment_score</td></tr><tr><td align="left">sentiment_label</td></tr><tr><td align="left">created_at</td></tr></table>>];
+  cart_items [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5"><tr><td bgcolor="#0ea5e9"><font color="white"><b>cart_items</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td></tr><tr><td align="left"><b>FK</b> user_id</td></tr><tr><td align="left"><b>FK</b> product_id</td></tr><tr><td align="left">quantity</td></tr><tr><td align="left">added_at</td></tr></table>>];
+  wishlist [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5"><tr><td bgcolor="#0ea5e9"><font color="white"><b>wishlist</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td></tr><tr><td align="left"><b>FK</b> user_id</td></tr><tr><td align="left"><b>FK</b> product_id</td></tr><tr><td align="left">added_at</td></tr></table>>];
+  coupons [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5"><tr><td bgcolor="#4f46e5"><font color="white"><b>coupons</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td></tr><tr><td align="left">code (UNIQUE)</td></tr><tr><td align="left">discount_type</td></tr><tr><td align="left">discount_value</td></tr><tr><td align="left">min_order</td></tr><tr><td align="left">expires_at</td></tr><tr><td align="left">is_active</td></tr></table>>];
+  orders [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5"><tr><td bgcolor="#ec4899"><font color="white"><b>orders</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td></tr><tr><td align="left"><b>FK</b> user_id</td></tr><tr><td align="left"><b>FK</b> coupon_id (nullable)</td></tr><tr><td align="left">subtotal, discount</td></tr><tr><td align="left">shipping_fee, total</td></tr>
+    <tr><td align="left">shipping_name / phone</td></tr><tr><td align="left">shipping_address / city</td></tr><tr><td align="left">payment_method</td></tr><tr><td align="left">status</td></tr><tr><td align="left">fraud_score, fraud_flags</td></tr><tr><td align="left">created_at</td></tr></table>>];
+  order_items [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5"><tr><td bgcolor="#ec4899"><font color="white"><b>order_items</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td></tr><tr><td align="left"><b>FK</b> order_id</td></tr><tr><td align="left"><b>FK</b> product_id</td></tr><tr><td align="left">quantity</td></tr><tr><td align="left">unit_price (snapshot)</td></tr></table>>];
+  password_resets [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5"><tr><td bgcolor="#64748b"><font color="white"><b>password_resets</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td></tr><tr><td align="left"><b>FK</b> user_id</td></tr><tr><td align="left">token_hash (SHA-256)</td></tr><tr><td align="left">expires_at</td></tr><tr><td align="left">used</td></tr></table>>];
+  contact_messages [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5"><tr><td bgcolor="#64748b"><font color="white"><b>contact_messages</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td></tr><tr><td align="left">name</td></tr><tr><td align="left">email</td></tr><tr><td align="left">message</td></tr><tr><td align="left">created_at</td></tr></table>>];
+  sessions [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5"><tr><td bgcolor="#64748b"><font color="white"><b>sessions</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> session_id</td></tr><tr><td align="left">expires</td></tr><tr><td align="left">data</td></tr></table>>];
+
+  categories -> products [label="1 : N"];
+  products -> product_images [label="1 : N"];
+  products -> reviews; users -> reviews;
+  users -> cart_items; products -> cart_items;
+  users -> wishlist; products -> wishlist;
+  users -> orders [label="1 : N"];
+  coupons -> orders [arrowtail=odot, label="0..1 : N"];
+  orders -> order_items [label="1 : N"];
+  products -> order_items;
+  users -> password_resets;
+}

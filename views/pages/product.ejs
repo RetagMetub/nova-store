@@ -1,0 +1,121 @@
+<%- include('../partials/header') %>
+<section class="container section">
+  <nav class="breadcrumb"><a href="/">Home</a> › <a href="/category/<%= product.category_slug %>"><%= product.category %></a> › <%= product.name %></nav>
+
+  <div class="product-detail">
+    <!-- Image gallery (multiple images) -->
+    <div class="gallery">
+      <div class="gallery-main"><img id="mainImage" src="<%= images[0] ? images[0].url : '/images/placeholder.svg' %>" alt="<%= product.name %>"></div>
+      <div class="gallery-thumbs">
+        <% images.forEach((img, i) => { %>
+          <button class="thumb <%= i === 0 ? 'active' : '' %>" data-src="<%= img.url %>"><img src="<%= img.url %>" alt="Image <%= i + 1 %>"></button>
+        <% }) %>
+      </div>
+    </div>
+
+    <div class="detail-info">
+      <a href="/category/<%= product.category_slug %>" class="product-cat"><%= product.category %></a>
+      <h1><%= product.name %></h1>
+      <div class="rating-line">
+        <% if (avgRating) { %>
+          <span class="stars" style="--r: <%= avgRating %>">★★★★★</span> <b><%= avgRating %></b> <a href="#reviews">(<%= reviews.length %> reviews)</a>
+        <% } else { %><span class="muted">No reviews yet</span><% } %>
+      </div>
+      <p class="detail-price"><%= Number(product.price).toFixed(2) %> <small>SAR</small></p>
+      <p class="lead"><%= product.summary %></p>
+      <p class="stock <%= product.stock === 0 ? 'out' : product.stock <= 5 ? 'low' : 'in' %>">
+        <%= product.stock === 0 ? '✖ Out of stock' : product.stock <= 5 ? `⚠ Only ${product.stock} left in stock` : `✔ In stock (${product.stock} available)` %>
+      </p>
+
+      <form action="/cart/add/<%= product.id %>" method="POST" class="add-cart-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="qty-control">
+          <button type="button" class="qty-btn" data-step="-1">−</button>
+          <input type="number" name="quantity" value="1" min="1" max="<%= Math.max(product.stock, 1) %>" aria-label="Quantity">
+          <button type="button" class="qty-btn" data-step="1">+</button>
+        </div>
+        <button class="btn btn-primary btn-lg" <%= product.stock === 0 ? 'disabled' : '' %>>🛒 Add to Cart</button>
+        <button class="btn btn-dark btn-lg" name="buyNow" value="1" <%= product.stock === 0 ? 'disabled' : '' %>>⚡ Buy now</button>
+      </form>
+      <% if (!currentUser) { %><p class="small muted">🔒 You need to <a href="/login" data-modal="loginModal">log in</a> to add items to your cart.</p><% } %>
+
+      <form action="/wishlist/toggle/<%= product.id %>" method="POST" class="inline">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn btn-ghost"><%= inWishlist ? '💔 Remove from wishlist' : '❤️ Add to wishlist' %></button>
+      </form>
+
+      <ul class="perks"><li>🚚 Free shipping over 500 SAR</li><li>↩️ 14-day easy returns</li><li>💵 Cash on delivery available</li></ul>
+    </div>
+  </div>
+
+  <div class="tabs-box">
+    <h2>Description</h2>
+    <p class="description"><%= product.description %></p>
+  </div>
+
+  <!-- Reviews & Ratings + AI sentiment -->
+  <div class="tabs-box" id="reviews">
+    <div class="section-head"><h2>Reviews & Ratings</h2><span class="ai-badge">AI · Sentiment analysis</span></div>
+    <% if (sentimentSummary.total) { %>
+      <div class="sentiment">
+        <p class="sentiment-verdict">🤖 <b><%= sentimentSummary.verdict %></b> — based on <%= sentimentSummary.total %> review(s)</p>
+        <div class="sent-bar">
+          <span class="pos" style="width: <%= sentimentSummary.positive %>%"></span><span class="neu" style="width: <%= sentimentSummary.neutral %>%"></span><span class="neg" style="width: <%= sentimentSummary.negative %>%"></span>
+        </div>
+        <p class="small"><span class="dot pos"></span> Positive <%= sentimentSummary.positive %>% &nbsp; <span class="dot neu"></span> Neutral <%= sentimentSummary.neutral %>% &nbsp; <span class="dot neg"></span> Negative <%= sentimentSummary.negative %>%</p>
+      </div>
+    <% } %>
+
+    <% if (canReview) { %>
+      <form action="/product/<%= product.id %>/review" method="POST" class="review-form validate-form" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <h3>Write a review</h3>
+        <div class="star-input" role="radiogroup" aria-label="Rating">
+          <% for (let i = 5; i >= 1; i--) { %>
+            <input type="radio" id="star<%= i %>" name="rating" value="<%= i %>" <%= i === 5 ? 'required' : '' %>><label for="star<%= i %>" title="<%= i %> stars">★</label>
+          <% } %>
+        </div>
+        <textarea name="comment" rows="3" required minlength="3" maxlength="1000" placeholder="What did you like or dislike?"></textarea>
+        <button class="btn btn-primary">Submit review</button>
+      </form>
+    <% } else if (currentUser && !hasReviewed) { %>
+      <p class="small muted">Only verified buyers can review this product.</p>
+    <% } else if (!currentUser) { %>
+      <p class="small muted"><a href="/login" data-modal="loginModal">Log in</a> to write a review (verified buyers only).</p>
+    <% } %>
+
+    <div class="review-list">
+      <% reviews.forEach(r => { %>
+        <article class="review">
+          <div class="review-head">
+            <b><%= r.user_name %></b>
+            <span class="stars-small"><%= '★'.repeat(r.rating) %><%= '☆'.repeat(5 - r.rating) %></span>
+            <span class="sent-tag <%= r.sentiment_label %>"><%= r.sentiment_label %> (<%= r.sentiment_score > 0 ? '+' : '' %><%= r.sentiment_score %>)</span>
+            <span class="muted small"><%= new Date(r.created_at).toLocaleDateString('en-GB') %></span>
+          </div>
+          <p><%= r.comment %></p>
+        </article>
+      <% }) %>
+      <% if (!reviews.length) { %><p class="muted">Be the first to review this product.</p><% } %>
+    </div>
+  </div>
+
+  <% if (alsoBought.length) { %>
+  <div class="section">
+    <div class="section-head"><h2>🛍️ Customers who bought this also bought</h2><span class="ai-badge">AI · Co-occurrence</span></div>
+    <div class="product-grid">
+      <% alsoBought.forEach(p => { %><%- include('../partials/product-card', { p }) %><% }) %>
+    </div>
+  </div>
+  <% } %>
+
+  <% if (related.length) { %>
+  <div class="section">
+    <div class="section-head"><h2>Related products</h2><span class="ai-badge">Same category</span></div>
+    <div class="product-grid">
+      <% related.forEach(p => { %><%- include('../partials/product-card', { p }) %><% }) %>
+    </div>
+  </div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>
