@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<section class="container section auth-page">
+  <div class="card auth-card">
+    <h1>Log in</h1>
+    <p class="muted">Welcome back! Please enter your details.</p>
+    <form action="/login" method="POST" class="validate-form" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Email<input type="email" name="email" required value="<%= old.email || '' %>" autofocus></label>
+      <label>Password<input type="password" name="password" required></label>
+      <div class="row small"><span></span><a href="/forgot-password">Forgot password?</a></div>
+      <button class="btn btn-primary btn-block btn-lg">Log in</button>
+    </form>
+    <p class="small center">New to Nova Store? <a href="/register">Create an account</a></p>
+    <div class="demo-box small"><b>Demo accounts</b><br>Admin: admin@novastore.sa / Admin@123<br>Customer: sara@example.com / User@1234</div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

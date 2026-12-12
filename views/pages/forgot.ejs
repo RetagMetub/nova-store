@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<section class="container section auth-page">
+  <div class="card auth-card">
+    <h1>Forgot password</h1>
+    <p class="muted">Enter your email and we will send you a link to reset your password.</p>
+    <form action="/forgot-password" method="POST" class="validate-form" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Email<input type="email" name="email" required></label>
+      <button class="btn btn-primary btn-block">Send reset link</button>
+    </form>
+    <% if (resetLink) { %>
+      <div class="demo-box small"><b>Demo mode (no email server):</b><br><a href="<%= resetLink %>">Click here to reset your password</a><br>The link expires in 30 minutes and can be used once.</div>
+    <% } %>
+    <p class="small center"><a href="/login">← Back to login</a></p>
+  </div>
+</section>
+<%- include('../partials/footer') %>

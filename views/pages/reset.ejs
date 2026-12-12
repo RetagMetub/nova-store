@@ -1,0 +1,13 @@
+<%- include('../partials/header') %>
+<section class="container section auth-page">
+  <div class="card auth-card">
+    <h1>Set a new password</h1>
+    <form action="/reset-password/<%= token %>" method="POST" class="validate-form" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>New password<input type="password" name="password" required minlength="8" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,}" title="8+ characters with uppercase, lowercase and a number"></label>
+      <label>Confirm password<input type="password" name="confirmPassword" required data-match="password"></label>
+      <button class="btn btn-primary btn-block">Change password</button>
+    </form>
+  </div>
+</section>
+<%- include('../partials/footer') %>

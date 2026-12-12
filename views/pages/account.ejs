@@ -1,0 +1,46 @@
+<%- include('../partials/header') %>
+<section class="container section">
+  <h1>My Account</h1>
+  <div class="stats-row">
+    <div class="stat"><span>👤</span><div><b><%= user.name %></b><small><%= user.email %></small></div></div>
+    <div class="stat"><span>🧾</span><div><b><%= stats.orders %></b><small>Orders</small></div></div>
+    <div class="stat"><span>💰</span><div><b><%= Number(stats.spent).toFixed(2) %> SAR</b><small>Total spent</small></div></div>
+    <div class="stat"><span>📅</span><div><b><%= new Date(user.created_at).toLocaleDateString('en-GB') %></b><small>Member since</small></div></div>
+  </div>
+
+  <div class="grid-2 gap">
+    <form action="/account/profile" method="POST" class="card validate-form" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h3>✏️ Edit profile</h3>
+      <label>Full name<input type="text" name="name" required minlength="3" value="<%= user.name %>"></label>
+      <label>Email <small class="muted">(cannot be changed)</small><input type="email" value="<%= user.email %>" disabled></label>
+      <label>Phone<input type="tel" name="phone" required pattern="\+?[0-9]{9,15}" value="<%= user.phone %>"></label>
+      <label>Address<input type="text" name="address" required minlength="5" value="<%= user.address %>"></label>
+      <button class="btn btn-primary">Save changes</button>
+    </form>
+
+    <form action="/account/password" method="POST" class="card validate-form" id="password" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h3>🔑 Change password</h3>
+      <label>Current password<input type="password" name="currentPassword" required></label>
+      <label>New password<input type="password" name="newPassword" required minlength="8" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,}" title="8+ characters with uppercase, lowercase and a number"></label>
+      <label>Confirm new password<input type="password" name="confirmPassword" required data-match="newPassword"></label>
+      <button class="btn btn-dark">Update password</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="section-head"><h3>📦 Recent orders</h3><a href="/orders">View all →</a></div>
+    <% if (orders.length) { %>
+      <table class="table">
+        <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <% orders.forEach(o => { %>
+            <tr><td data-label="Order">#<%= o.id %></td><td data-label="Date"><%= new Date(o.created_at).toLocaleDateString('en-GB') %></td><td data-label="Items"><%= o.items %></td><td data-label="Total"><%= Number(o.total).toFixed(2) %> SAR</td><td data-label="Status"><span class="status <%= o.status %>"><%= o.status %></span></td><td><a href="/orders/<%= o.id %>">Details</a></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } else { %><p class="muted">You have no orders yet. <a href="/">Start shopping</a></p><% } %>
+  </div>
+</section>
+<%- include('../partials/footer') %>
