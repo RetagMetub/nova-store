@@ -27,6 +27,8 @@ const loginLimiter = rateLimit({
 const forgotLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 5, standardHeaders: true, legacyHeaders: false });
 
 // ---------- REGISTER ----------
+
+// Register: validate input, check email is unique, hash password with bcrypt, then log the user in
 router.get('/register', isGuest, (req, res) => res.render('pages/register', { title: 'Create account' }));
 
 router.post('/register', isGuest, rules.register, validate, async (req, res, next) => {
