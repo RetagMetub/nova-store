@@ -52,7 +52,7 @@ router.post('/checkout/coupon/remove', isLoggedIn, (req, res) => {
   req.flash('info', 'Coupon removed.');
   res.redirect(req.body.from === 'cart' ? '/cart' : '/checkout');
 });
-
+// Place order: uses a transactionso the order is saved completely or not at all
 // PLACE ORDER - uses a database TRANSACTION so the order, items, stock and cart
 // are all saved together, or nothing is saved if anything fails.
 router.post('/checkout/place-order', isLoggedIn, rules.checkout, validate, async (req, res, next) => {
@@ -134,5 +134,4 @@ router.get('/order-success/:id', isLoggedIn, async (req, res, next) => {
 
 module.exports = router;
 
-// Login: compare the password
-with the bcrypt hash
+
